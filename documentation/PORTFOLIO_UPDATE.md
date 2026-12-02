@@ -1,11 +1,11 @@
-# Portfolio entry (NOT yet applied)
-The portfolio (`Hamza-Advani/Hamza_portfolio-`) was not modified: the LMS is verified in demo mode only and has no production URL, so marking it "completed" with a live link would be inaccurate. A demo deployment now exists; decide whether to present it as a "live demo" or wait for a real Supabase-backed deployment.
+# Portfolio entry (prepared, NOT applied)
+
+The portfolio was not touched, as requested. Add this entry only after the LMS has been verified against the real Supabase project and deployed.
 
 - **Title:** GU Tech Student LMS Portal
-- **Description:** A university learning-management portal with roll-number login, a student dashboard (classes today, next class, attendance, credit hours), course pages, weekly timetable, attendance and weighted results with grades, assignments with submissions, notifications, and an admin/teacher console. Role-based access with row-level security.
-- **Tech:** React, TypeScript, Vite, Node.js, Express, Supabase (PostgreSQL, Auth, Storage, RLS), Playwright.
-- **Key features:** roll-number authentication; database-backed dashboard; attendance and marks calculations (unit tested); admin CRUD whose changes appear in the student portal; 63 browser and 19 API end-to-end tests.
+- **Description:** A private university learning-management portal with roll-number sign-in and separate student, teacher and administrator experiences: dashboards built from live records, timetable, attendance, published results, assignments with grading, exams and academic calendar, a management console, removable sample accounts and an admin activity log. Role-based access with row-level security.
+- **Technologies:** React, TypeScript, Vite, Node.js, Express, Supabase (PostgreSQL, Auth, Storage, RLS), Playwright.
+- **Highlights:** direct Present/Late/Absent/Excused attendance marking; draft-then-publish results; scheduled announcements; sample accounts flagged in the database and removable without touching genuine records; 159 automated checks.
 - **GitHub:** https://github.com/Hamza-Advani/LMS_GU_TECH
-- **Live link (demo):** https://gutech-lms-xi.vercel.app, a DEMO deployment with sample data (not connected to Supabase). Label it "Live demo" rather than a production system.
-- **Image:** `submission/screenshots/dashboard-desktop.png` (or dashboard-mobile.png).
-Remove the "In Progress" tag only at that point.
+- **Live link:** none yet. Do not link the old deployment (it runs a previous version on a demo database).
+- **Image:** `submission/screenshots/` (login, dashboards).

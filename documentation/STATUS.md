@@ -1,25 +1,40 @@
 # Status and verification (honest record)
 
-## Verified (executed)
-**Local, DEMO mode (file-backed demo database, SAMPLE data):**
-- ESLint clean (frontend + backend); strict `tsc` clean; both production builds succeed.
-- 6 unit tests, 19 API end-to-end tests, 63 real-browser checks (login to logout, admin workflows, student sees every admin change, persistence after refresh, 3 viewports, console errors), 7 password-reset checks, restart persistence.
+## One-line summary
+The redesigned portal and all requested features are built and pass 159 automated checks **against the local fixtures database**. **Nothing has been verified against the real Supabase project, and this version is not deployed.**
 
-**Deployed DEMO on Vercel (read-only smoke test, real Edge browser, run twice):** 20/20 passed.
-Frontend https://gutech-lms-xi.vercel.app -> API https://gutech-lms-api-ecru.vercel.app.
-An earlier smoke run failed for two reasons: the script assumed it would land on the dashboard after login (the app correctly returns users to the page they first asked for), and the missing logo caused 404s. The 404s were fixed in the app (logo resolved at build time, inline favicon) and the script was corrected.
+## What was verified (and how)
+All runs below executed on the developer machine; functional suites used `DEV_FIXTURES=true` (local fixtures database, **not Supabase**).
 
-**Found and fixed in this audit:**
-- PostgREST ambiguous `profiles` embeds (marks, submissions, course enrollments, complaints) that would have failed against real Supabase; the demo database now rejects un-hinted ambiguous embeds like PostgREST does.
-- setState-in-effect patterns in auth and the attendance sheet (a race could overwrite a status the user had just chosen).
-- Swallowed error causes in the API client; no top-level error boundary; no proxy trust for rate limiting behind Vercel; logo/favicon 404s; test races (the login page also matched the dashboard selector).
+| Check | Result |
+|---|---|
+| ESLint, frontend and backend | clean |
+| TypeScript strict typecheck, frontend and backend | clean |
+| Production builds, frontend and backend | succeed |
+| Backend unit tests | 8 / 8 |
+| Configuration guard (`npm run test:config`) | 6 / 6: API will not start without Supabase settings; `DEV_FIXTURES` refused when `NODE_ENV=production`; no static import of fixtures in production modules; unconfigured frontend shows a configuration error and no login form |
+| API tests (fixtures) | 24 / 24 |
+| Browser tests (fixtures, Microsoft Edge) | 121 / 121, including a responsive sweep at 390 / 820 / 1366 px for all three roles and a console-error check |
 
-## NOT verified
-- **Supabase project czvqvnhrlorgeipykrwg:** never accessed (connector not signed in, no keys). Migration 001 is unapplied; RLS there is unverified (demo mode emulates, does not prove it). The PostgREST embed fix was made from knowledge of its behaviour and is not tested against a live project. `seed-supabase.ts` has never been run.
-- **Write workflows on the deployed demo:** the serverless demo database is per-instance temporary storage, so creates and edits there can vanish or look inconsistent when Vercel starts another instance. Observed: a full write-workflow browser run against production failed 4 persistence checks and was abandoned. Write workflows are verified locally only.
-- Reference screenshots/video and the official logo were not available; design follows the written brief.
-- Password-reset email delivery against real SMTP.
+Run everything with `cd e2e && npm run test:local` (plus `npm run test:config`).
+
+## Issues found and fixed while testing
+- The attendance sheet could lose a status chosen before the saved sheet finished loading (now derived state, no effect race).
+- The fixtures database did not cascade deletes like Postgres, which hid then exposed an ownership-reassignment problem when removing sample teachers; account deletion now reassigns created content first and the fixtures mirror Postgres cascades.
+- `.content` grid let long emails widen the page on phones (horizontal overflow); fixed with `minmax(0,1fr)`.
+- Mobile attendance buttons wrapped 3+1; now a 2×2 grid. Confirmation-dialog label layout fixed.
+- Several PostgREST ambiguous-embed risks (two foreign keys to `profiles`) fixed with explicit hints.
+
+## NOT verified / blocked
+1. **Real Supabase (`czvqvnhrlorgeipykrwg`)**: the Supabase connector was not signed in and no keys were provided. Therefore **not verified**: real sign-in, password reset email, RLS policies, the storage bucket, the 001 and 002 migrations (never applied), `scripts/seed-supabase.ts` (never run), real sample-account creation and deletion, deactivation (auth ban).
+2. **Sample email domain**: `gutech-sample.example.com` may be rejected by a Supabase project with email validation; set `SAMPLE_EMAIL_DOMAIN` accordingly.
+3. **Deployment**: not done on purpose. The live site `https://gutech-lms-xi.vercel.app` still runs the **previous version on a demo database**, because this version refuses to start without Supabase configuration and replacing it would take the site down. Both Vercel projects were disconnected from GitHub so a push cannot deploy accidentally. The old live site still shows demo-mode wording until the new version can be deployed.
+4. The four reference screenshots and the design video were not available; the design follows the written brief. The emblem is a newly designed portal mark, not the official logo.
+5. Production RLS correctness is argued from the policies in `database/` and emulated by the fixtures, which is not proof.
+
+## What is needed to finish
+Provide `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` in `backend/.env` (and the anon key in `frontend/.env`), or sign in to the Supabase connector. Then: review and apply migrations 001 and 002, create the first admin, run `npm run seed:supabase`, run the suites against the real project (the API and browser tests need a `BASE`/`APP` target and a non-fixtures login), deploy, and test the production URL.
 
 ## Security notes
-- The deployed demo publishes the demo logins (SAMPLE data only). Delete the two Vercel projects (`gutech-lms`, `gutech-lms-api`) after your submission if you do not want it public.
-- Credentials found in the original LMS folder belong to another Supabase project and must be rotated by their owner (a copy exists in the local backup archive under `D:\Portel_backups`).
+- No secret or sample password is committed. Sample credentials are written to `backend/.sample-credentials.json` (git-ignored).
+- Credentials found in the original LMS folder (a different Supabase project) must be rotated by their owner; a copy exists in the local backup archive under `D:\Portel_backups`.

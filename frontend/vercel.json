@@ -1,17 +1,36 @@
 {
   "framework": "vite",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://gutech-lms-api-ecru.vercel.app/api/:path*" },
-    { "source": "/auth/v1/:path*", "destination": "https://gutech-lms-api-ecru.vercel.app/auth/v1/:path*" },
-    { "source": "/demo/files", "destination": "https://gutech-lms-api-ecru.vercel.app/demo/files" },
-    { "source": "/((?!brand/|assets/|robots.txt).*)", "destination": "/index.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://REPLACE-WITH-YOUR-API-PROJECT.vercel.app/api/:path*"
+    },
+    {
+      "source": "/((?!assets/|favicon.svg|icons/|manifest.webmanifest|robots.txt).*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-      { "key": "X-Frame-Options", "value": "DENY" }
-    ] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
   ]
 }

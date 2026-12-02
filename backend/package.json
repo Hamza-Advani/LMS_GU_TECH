@@ -7,14 +7,14 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "dev:demo": "cross-env DEMO_MODE=true tsx watch src/index.ts",
-    "start:demo": "cross-env DEMO_MODE=true node dist/index.js",
-    "seed:demo": "cross-env DEMO_MODE=true tsx src/demo/cli.ts seed",
-    "reset:demo": "cross-env DEMO_MODE=true tsx src/demo/cli.ts reset",
     "seed:supabase": "tsx scripts/seed-supabase.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "dev:fixtures": "cross-env DEV_FIXTURES=true tsx watch src/index.ts",
+    "start:fixtures": "cross-env DEV_FIXTURES=true node dist/index.js",
+    "seed:fixtures": "cross-env DEV_FIXTURES=true tsx src/dev/cli.ts seed",
+    "reset:fixtures": "cross-env DEV_FIXTURES=true tsx src/dev/cli.ts reset"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.47.10",

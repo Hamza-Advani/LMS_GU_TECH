@@ -3,21 +3,25 @@
 export type AttendanceRow = { course_id: string; status: string };
 export const ATTENDED = new Set(['present', 'late']);
 
-/** Attendance % = (present + late) / all recorded sessions. Returns null when nothing is recorded (never a misleading 0%). */
+/**
+ * Attendance % = (present + late) / counted sessions. Excused sessions are NOT counted (neither attended nor missed).
+ * Returns null when no session is counted, never a misleading 0%.
+ */
 export function summarizeAttendance(rows: AttendanceRow[]) {
   const by = new Map<string, { total: number; attended: number }>();
+  let excused = 0, total = 0, attended = 0;
   for (const r of rows) {
+    if (r.status === 'excused') { excused++; continue; }
     const e = by.get(r.course_id) ?? { total: 0, attended: 0 };
-    e.total++; if (ATTENDED.has(r.status)) e.attended++;
+    e.total++; total++;
+    if (ATTENDED.has(r.status)) { e.attended++; attended++; }
     by.set(r.course_id, e);
   }
-  const total = rows.length;
-  const attended = [...by.values()].reduce((n, e) => n + e.attended, 0);
-  return { total, attended, percentage: pct(attended, total), byCourse: by };
+  return { total, attended, excused, percentage: pct(attended, total), byCourse: by };
 }
 export const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 1000) / 10 : null);
 
-/** DEMO grading scale. The official GU Tech scale was not available; replace GRADE_SCALE when it is confirmed. */
+/** Sample grading scale. The official GU Tech scale was not available; replace GRADE_SCALE when it is confirmed. */
 export const GRADE_SCALE: { min: number; grade: string; points: number }[] = [
   { min: 85, grade: 'A', points: 4.0 }, { min: 80, grade: 'A-', points: 3.67 }, { min: 75, grade: 'B+', points: 3.33 },
   { min: 70, grade: 'B', points: 3.0 }, { min: 65, grade: 'B-', points: 2.67 }, { min: 60, grade: 'C+', points: 2.33 },

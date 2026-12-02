@@ -4,8 +4,10 @@ dist
 .env.*
 !.env.example
 
-.demo-data/
+.dev-data/
 .vercel
 
 .vercel
 .env*
+
+.sample-credentials.json

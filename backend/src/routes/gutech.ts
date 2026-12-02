@@ -6,22 +6,22 @@ import {authenticate,allowRoles} from '../middleware/auth.js';
 import {route} from '../lib/route.js';
 import {scopedDb} from '../lib/db.js';
 import {adminDb,authDb} from '../supabase.js';
-import {env} from '../config.js';
-import {DEMO,getStore} from '../demo/index.js';
-import {DEMO_ACCOUNTS} from '../demo/seedData.js';
+import {env,DEV_FIXTURES} from '../config.js';
+import {logActivity} from '../lib/activity.js';
+import {deleteAccountSafely} from '../lib/accounts.js';
 import {courseResult,nextSlot,nowIn,summarizeAttendance,pct,GRADE_SCALE} from '../lib/academics.js';
 
 export const gutechRouter=Router();
 const idSchema=z.string().uuid();
 const rollSchema=z.string().trim().regex(/^[A-Za-z0-9\-/]{3,30}$/);
 const GENERIC_LOGIN_ERROR='Invalid roll number or password.';
-const authLimiter=rateLimit({windowMs:15*60_000,limit:DEMO?200:20,standardHeaders:'draft-7',legacyHeaders:false,message:{message:'Too many attempts. Please try again later.'}});
+const authLimiter=rateLimit({windowMs:15*60_000,limit:DEV_FIXTURES?200:20,standardHeaders:'draft-7',legacyHeaders:false,message:{message:'Too many attempts. Please try again later.'}});
 const TZ=process.env.INSTITUTE_TZ||'Asia/Karachi';
 const fail=(res:any,error:{message:string;code?:string},status=400)=>res.status(error.code==='PGRST116'?404:error.code==='23505'?409:status).json({message:error.message});
 const one=<T,>(v:T|T[]|null|undefined)=>Array.isArray(v)?v[0]:v;
 
-/** Public: lets the UI show a DEMO banner and (demo only) the documented demo logins. */
-gutechRouter.get('/meta',(_req,res)=>res.json({demo:DEMO,gradeScale:GRADE_SCALE,timezone:TZ,demoAccounts:DEMO?{student:{roll:DEMO_ACCOUNTS.student.roll,password:DEMO_ACCOUNTS.student.password},admin:{email:DEMO_ACCOUNTS.admin.email,password:DEMO_ACCOUNTS.admin.password}}:undefined}));
+/** Public, non-sensitive: grading scale, timezone, and whether the API runs on LOCAL DEV FIXTURES (never true in production). */
+gutechRouter.get('/meta',(_req,res)=>res.json({devFixtures:DEV_FIXTURES,gradeScale:GRADE_SCALE,timezone:TZ}));
 
 // ---------------- authentication ----------------
 /** Resolve a login identifier (roll number, or email for staff) to an auth email. Never reveals whether it exists. */
@@ -61,7 +61,13 @@ async function withInstructors(courses:Course[]){
 gutechRouter.get('/courses',authenticate,route(async(req,res)=>{
   const {data,error}=await scopedDb(req).from('courses').select('*').order('code');
   if(error)return fail(res,error);
-  const withNames=await withInstructors((data||[]) as Course[]);
+  let withNames:any[]=await withInstructors((data||[]) as Course[]);
+  if(req.profile!.role==='student'){
+    const db=scopedDb(req),me=req.profile!.id;
+    const [asg,subs,mk]=await Promise.all([db.from('assignments').select('id,course_id'),db.from('submissions').select('assignment_id').eq('student_id',me),db.from('marks').select('course_id,weightage').eq('student_id',me).eq('published',true)]);
+    const done=new Set((subs.data||[]).map((s:any)=>s.assignment_id));
+    withNames=withNames.map(c=>{const a=(asg.data||[]).filter((x:any)=>x.course_id===c.id);return {...c,progress:{assignmentsTotal:a.length,assignmentsDone:a.filter((x:any)=>done.has(x.id)).length,assessedWeight:Math.min(100,Math.round((mk.data||[]).filter((m:any)=>m.course_id===c.id).reduce((n:number,m:any)=>n+Number(m.weightage||0),0)))}}});
+  }
   // staff who manage courses need the raw instructor id to edit assignments
   res.json(req.profile!.role==='admin'?withNames.map((c,i)=>({...c,teacher_id:(data as Course[])[i].teacher_id??null})):withNames);
 }));
@@ -75,7 +81,7 @@ gutechRouter.get('/courses/:id/overview',authenticate,route(async(req,res)=>{
   if(error)return fail(res,error);if(!course)return res.status(404).json({message:'Course not found.'});
   const [{data:att},{data:marks},{data:slots}]=await Promise.all([
     db.from('attendance').select('course_id,status,attended_on').eq('course_id',course.id).eq('student_id',me.id).order('attended_on',{ascending:false}),
-    db.from('marks').select('id,score,max_score,weightage,assessment,created_at,assignments(title)').eq('course_id',course.id).eq('student_id',me.id).order('created_at'),
+    db.from('marks').select('id,score,max_score,weightage,assessment,created_at,assignments(title)').eq('course_id',course.id).eq('student_id',me.id).eq('published',true).order('created_at'),
     db.from('timetable_slots').select('id,day_of_week,start_time,end_time,room').eq('course_id',course.id).order('day_of_week').order('start_time')
   ]);
   const a=summarizeAttendance(att||[]);
@@ -96,7 +102,7 @@ gutechRouter.get('/dashboard',authenticate,route(async(req,res)=>{
     db.from('announcements').select('id,title,body,created_at').order('created_at',{ascending:false}).limit(3),
     db.from('assignments').select('id,title,due_at,courses(code)').gte('due_at',nowIso).lte('due_at',horizon).order('due_at').limit(6),
     db.from('submissions').select('assignment_id,marks_awarded,submitted_at,assignments(title)').eq('student_id',me.id).order('submitted_at',{ascending:false}).limit(5),
-    db.from('marks').select('assessment,score,max_score,created_at,courses(code)').eq('student_id',me.id).order('created_at',{ascending:false}).limit(5)
+    db.from('marks').select('assessment,score,max_score,created_at,courses(code)').eq('student_id',me.id).eq('published',true).order('created_at',{ascending:false}).limit(5)
   ]);
   const err=[c,s,a,an,as,sub,mk].find(r=>r.error)?.error;if(err)return fail(res,err);
   const now=nowIn(TZ);
@@ -138,7 +144,7 @@ const slotSchema=z.object({course_id:idSchema,day_of_week:z.number().int().min(0
 gutechRouter.post('/timetable',authenticate,allowRoles('admin'),route(async(req,res)=>{
   const s=slotSchema.safeParse(req.body);if(!s.success)return res.status(400).json({message:s.error.issues[0]?.message||'Check the timetable fields.'});
   const {data,error}=await scopedDb(req).from('timetable_slots').insert({...s.data,created_by:req.profile!.id}).select().single();
-  if(error)return fail(res,error);res.status(201).json(data);
+  if(error)return fail(res,error);await logActivity(req,'created','timetable slot',data.id,{day:s.data.day_of_week});res.status(201).json(data);
 }));
 gutechRouter.patch('/timetable/:id',authenticate,allowRoles('admin'),route(async(req,res)=>{
   const s=slotSchema.safeParse(req.body);if(!s.success)return res.status(400).json({message:s.error.issues[0]?.message||'Check the timetable fields.'});
@@ -147,7 +153,7 @@ gutechRouter.patch('/timetable/:id',authenticate,allowRoles('admin'),route(async
 }));
 gutechRouter.delete('/timetable/:id',authenticate,allowRoles('admin'),route(async(req,res)=>{
   const {error}=await scopedDb(req).from('timetable_slots').delete().eq('id',req.params.id);
-  if(error)return fail(res,error);res.status(204).end();
+  if(error)return fail(res,error);await logActivity(req,'deleted','timetable slot',req.params.id);res.status(204).end();
 }));
 
 // ---------------- attendance ----------------
@@ -172,7 +178,7 @@ gutechRouter.get('/attendance/sheet',authenticate,allowRoles('admin','teacher'),
   if(error)return fail(res,error);res.json(data);
 }));
 gutechRouter.post('/attendance',authenticate,allowRoles('admin','teacher'),route(async(req,res)=>{
-  const s=z.object({course_id:idSchema,attended_on:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),records:z.array(z.object({student_id:idSchema,status:z.enum(['present','absent','late','leave'])})).min(1).max(500)}).safeParse(req.body);
+  const s=z.object({course_id:idSchema,attended_on:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),records:z.array(z.object({student_id:idSchema,status:z.enum(['present','absent','late','excused'])})).min(1).max(500)}).safeParse(req.body);
   if(!s.success)return res.status(400).json({message:'Check the attendance details.'});
   if(s.data.attended_on>new Date().toISOString().slice(0,10))return res.status(400).json({message:'Attendance cannot be marked for a future date.'});
   const rows=s.data.records.map(r=>({course_id:s.data.course_id,attended_on:s.data.attended_on,student_id:r.student_id,status:r.status,marked_by:req.profile!.id}));
@@ -182,27 +188,27 @@ gutechRouter.post('/attendance',authenticate,allowRoles('admin','teacher'),route
 
 // ---------------- results ----------------
 gutechRouter.get('/results',authenticate,route(async(req,res)=>{
-  const {data,error}=await scopedDb(req).from('marks').select('id,score,max_score,weightage,feedback,assessment,created_at,course_id,courses(id,code,title,credit_hours),assignments(title)').eq('student_id',req.profile!.id).order('created_at').limit(1000);
+  const {data,error}=await scopedDb(req).from('marks').select('id,score,max_score,weightage,feedback,assessment,created_at,course_id,courses(id,code,title,credit_hours),assignments(title)').eq('student_id',req.profile!.id).eq('published',true).order('created_at').limit(1000);
   if(error)return fail(res,error);
   const by=new Map<string,any>();
   for(const m of (data||[]) as any[]){const c=one(m.courses);if(!c)continue;const g=by.get(c.id)??{course:c,items:[]};g.items.push({id:m.id,assessment:m.assessment||one(m.assignments)?.title||'Assessment',score:Number(m.score),max_score:Number(m.max_score),weightage:m.weightage==null?null:Number(m.weightage),feedback:m.feedback,created_at:m.created_at});by.set(c.id,g)}
   const courses=[...by.values()].map(g=>({...g,result:courseResult(g.items)})).sort((a,b)=>a.course.code.localeCompare(b.course.code));
   const graded=courses.filter(c=>c.result.points!=null);
   const cr=graded.reduce((n,c)=>n+Number(c.course.credit_hours||0),0);
-  res.json({courses,gpa:cr?Math.round(graded.reduce((n,c)=>n+c.result.points*Number(c.course.credit_hours||0),0)/cr*100)/100:null,gradingNote:DEMO?'DEMO grading scale. Not the official GU Tech policy.':'Grades use the configured grading scale.'});
+  res.json({courses,gpa:cr?Math.round(graded.reduce((n,c)=>n+c.result.points*Number(c.course.credit_hours||0),0)/cr*100)/100:null,gradingNote:'Grades use the configured grading scale (a sample scale until the official GU Tech policy is confirmed).'});
 }));
 const markFields={assessment:z.string().trim().min(2).max(120),score:z.number().min(0),max_score:z.number().positive(),weightage:z.number().positive().max(100).nullable().optional(),feedback:z.string().max(5000).nullable().optional()};
 const notOver=(x:{score:number;max_score:number})=>x.score<=x.max_score;
 gutechRouter.get('/results/manage',authenticate,allowRoles('admin','teacher'),route(async(req,res)=>{
   const cid=idSchema.safeParse(req.query.course_id);if(!cid.success)return res.status(400).json({message:'Choose a course.'});
-  const {data,error}=await scopedDb(req).from('marks').select('id,student_id,assessment,score,max_score,weightage,feedback,created_at,profiles!student_id(full_name,roll_number)').eq('course_id',cid.data).order('created_at',{ascending:false}).limit(500);
+  const {data,error}=await scopedDb(req).from('marks').select('id,student_id,assessment,score,max_score,weightage,feedback,published,created_at,profiles!student_id(full_name,roll_number)').eq('course_id',cid.data).order('created_at',{ascending:false}).limit(500);
   if(error)return fail(res,error);res.json(data);
 }));
 gutechRouter.post('/results',authenticate,allowRoles('admin','teacher'),route(async(req,res)=>{
   const s=z.object({student_id:idSchema,course_id:idSchema,...markFields}).refine(notOver,{message:'Obtained marks cannot exceed the maximum marks.'}).safeParse(req.body);
   if(!s.success)return res.status(400).json({message:s.error.issues[0]?.message||'Enter valid result details.'});
-  const {data,error}=await scopedDb(req).from('marks').insert({...s.data,entered_by:req.profile!.id}).select().single();
-  if(error)return fail(res,error);res.status(201).json(data);
+  const {data,error}=await scopedDb(req).from('marks').insert({...s.data,published:false,entered_by:req.profile!.id}).select().single();
+  if(error)return fail(res,error);await logActivity(req,'entered','marks',data.id,{assessment:s.data.assessment});res.status(201).json(data);
 }));
 gutechRouter.patch('/results/:id',authenticate,allowRoles('admin','teacher'),route(async(req,res)=>{
   const s=z.object(markFields).refine(notOver,{message:'Obtained marks cannot exceed the maximum marks.'}).safeParse(req.body);
@@ -211,7 +217,31 @@ gutechRouter.patch('/results/:id',authenticate,allowRoles('admin','teacher'),rou
   if(error)return fail(res,error);res.json(data);
 }));
 gutechRouter.delete('/results/:id',authenticate,allowRoles('admin','teacher'),route(async(req,res)=>{
-  const {error}=await scopedDb(req).from('marks').delete().eq('id',req.params.id);if(error)return fail(res,error);res.status(204).end();
+  const {error}=await scopedDb(req).from('marks').delete().eq('id',req.params.id);if(error)return fail(res,error);await logActivity(req,'deleted','marks',req.params.id);res.status(204).end();
+}));
+/** Enter or update marks for a whole class for one assessment (one row per student; safe to re-save). New rows are saved UNPUBLISHED. */
+gutechRouter.post('/results/bulk',authenticate,allowRoles('admin','teacher'),route(async(req,res)=>{
+  const s=z.object({course_id:idSchema,assessment:z.string().trim().min(2).max(120),max_score:z.number().positive(),weightage:z.number().positive().max(100).nullable().optional(),
+    records:z.array(z.object({student_id:idSchema,score:z.number().min(0),feedback:z.string().max(2000).nullable().optional()})).min(1).max(500)}).safeParse(req.body);
+  if(!s.success)return res.status(400).json({message:'Check the assessment name, maximum marks and scores.'});
+  if(s.data.records.some(r=>r.score>s.data.max_score))return res.status(400).json({message:'Obtained marks cannot exceed the maximum marks ('+s.data.max_score+').'});
+  const db=scopedDb(req);
+  const {data:existing}=await db.from('marks').select('id,student_id,published').eq('course_id',s.data.course_id).eq('assessment',s.data.assessment);
+  const prev=new Map((existing||[]).map((m:any)=>[m.student_id,m]));
+  const rows=s.data.records.map(r=>({course_id:s.data.course_id,student_id:r.student_id,assessment:s.data.assessment,score:r.score,max_score:s.data.max_score,weightage:s.data.weightage??null,feedback:r.feedback??null,published:(prev.get(r.student_id) as any)?.published??false,entered_by:req.profile!.id}));
+  const {data,error}=await db.from('marks').upsert(rows,{onConflict:'course_id,student_id,assessment'}).select('id');
+  if(error)return fail(res,error);
+  await logActivity(req,'saved','marks',s.data.course_id,{assessment:s.data.assessment,rows:rows.length});
+  res.status(201).json({saved:data?.length||0});
+}));
+/** Publish/unpublish every entry of one assessment so students can (or can no longer) see it. */
+gutechRouter.post('/results/publish',authenticate,allowRoles('admin','teacher'),route(async(req,res)=>{
+  const s=z.object({course_id:idSchema,assessment:z.string().trim().min(2).max(120),published:z.boolean()}).safeParse(req.body);
+  if(!s.success)return res.status(400).json({message:'Choose a course, an assessment and publish or unpublish.'});
+  const {data,error}=await scopedDb(req).from('marks').update({published:s.data.published}).eq('course_id',s.data.course_id).eq('assessment',s.data.assessment).select('id');
+  if(error)return fail(res,error);
+  await logActivity(req,s.data.published?'published':'unpublished','results',s.data.course_id,{assessment:s.data.assessment,rows:data?.length||0});
+  res.json({updated:data?.length||0});
 }));
 
 // ---------------- notifications ----------------
@@ -224,16 +254,17 @@ gutechRouter.get('/notifications',authenticate,route(async(req,res)=>{
     db.from('submissions').select('assignment_id').eq('student_id',me.id)
   ]);
   const err=e1||e2;if(err)return fail(res,err);
+  const {data:exams}=await db.from('exams').select('id,title,exam_date,start_time,room,courses(code)').gte('exam_date',new Date().toISOString().slice(0,10)).lte('exam_date',new Date(Date.now()+14*864e5).toISOString().slice(0,10)).order('exam_date');
   const readSet=new Set((reads||[]).map((r:any)=>r.announcement_id)),done=new Set((subs||[]).map((s:any)=>s.assignment_id));
-  res.json({announcements:(anns||[]).map((a:any)=>({...a,read:readSet.has(a.id)})),deadlines:me.role==='student'?(assigns||[]).filter((a:any)=>!done.has(a.id)):[]});
+  res.json({announcements:(anns||[]).map((a:any)=>({...a,read:readSet.has(a.id)})),deadlines:me.role==='student'?(assigns||[]).filter((a:any)=>!done.has(a.id)):[],exams:exams||[]});
 }));
 
 // ---------------- announcements (staff) ----------------
-const annSchema=z.object({title:z.string().trim().min(2).max(200),body:z.string().trim().min(2).max(10000),course_id:idSchema.nullable().optional(),is_global:z.boolean().default(false)}).refine(x=>x.is_global||x.course_id,{message:'Choose a course or send to the whole campus.'});
+const annSchema=z.object({title:z.string().trim().min(2).max(200),body:z.string().trim().min(2).max(10000),course_id:idSchema.nullable().optional(),is_global:z.boolean().default(false),publish_at:z.string().datetime().optional()}).refine(x=>x.is_global||x.course_id,{message:'Choose a course or send to the whole campus.'});
 gutechRouter.post('/announcements',authenticate,allowRoles('admin','teacher'),route(async(req,res)=>{
   const s=annSchema.safeParse(req.body);if(!s.success)return res.status(400).json({message:s.error.issues[0]?.message||'Check the announcement.'});
   const {data,error}=await scopedDb(req).from('announcements').insert({...s.data,course_id:s.data.is_global?null:s.data.course_id,created_by:req.profile!.id}).select().single();
-  if(error)return fail(res,error);res.status(201).json(data);
+  if(error)return fail(res,error);await logActivity(req,s.data.publish_at&&s.data.publish_at>new Date().toISOString()?'scheduled':'published','announcement',data.id,{title:s.data.title});res.status(201).json(data);
 }));
 gutechRouter.patch('/announcements/:id',authenticate,allowRoles('admin','teacher'),route(async(req,res)=>{
   const s=annSchema.safeParse(req.body);if(!s.success)return res.status(400).json({message:s.error.issues[0]?.message||'Check the announcement.'});
@@ -241,7 +272,7 @@ gutechRouter.patch('/announcements/:id',authenticate,allowRoles('admin','teacher
   if(error)return fail(res,error);res.json(data);
 }));
 gutechRouter.delete('/announcements/:id',authenticate,allowRoles('admin','teacher'),route(async(req,res)=>{
-  const {error}=await scopedDb(req).from('announcements').delete().eq('id',req.params.id);if(error)return fail(res,error);res.status(204).end();
+  const {error}=await scopedDb(req).from('announcements').delete().eq('id',req.params.id);if(error)return fail(res,error);await logActivity(req,'deleted','announcement',req.params.id);res.status(204).end();
 }));
 
 // ---------------- course materials ----------------
@@ -288,25 +319,20 @@ gutechRouter.post('/admin/students',authenticate,allowRoles('admin'),route(async
   if(error||!data.user)return res.status(409).json({message:error?.message||'Could not create the account.'});
   const {data:profile,error:pe}=await adminDb.from('profiles').update({full_name:s.data.full_name,role:'student',roll_number:s.data.roll_number,program:s.data.program,department:s.data.department,semester:s.data.semester}).eq('id',data.user.id).select('id,full_name,email,roll_number,program,department,semester').single();
   if(pe){await adminDb.auth.admin.deleteUser(data.user.id);return fail(res,pe)}
-  res.status(201).json(profile);
+  await logActivity(req,'created','student',profile.id,{roll:s.data.roll_number});res.status(201).json(profile);
 }));
 gutechRouter.get('/admin/students',authenticate,allowRoles('admin'),route(async(req,res)=>{
-  const {data,error}=await scopedDb(req).from('profiles').select('id,full_name,email,roll_number,program,department,semester').eq('role','student').order('roll_number').limit(1000);
+  const {data,error}=await scopedDb(req).from('profiles').select('id,full_name,email,roll_number,program,department,semester,is_sample').eq('role','student').order('roll_number').limit(1000);
   if(error)return fail(res,error);res.json(data);
 }));
 gutechRouter.patch('/admin/students/:id',authenticate,allowRoles('admin'),route(async(req,res)=>{
   const s=z.object(studentFields).partial().safeParse(req.body);if(!s.success)return res.status(400).json({message:'Check the student details.'});
   const {data,error}=await scopedDb(req).from('profiles').update(s.data).eq('id',req.params.id).eq('role','student').select('id,full_name,email,roll_number,program,department,semester').single();
-  if(error)return fail(res,error);res.json(data);
+  if(error)return fail(res,error);await logActivity(req,'updated','student',req.params.id);res.json(data);
 }));
 gutechRouter.delete('/admin/students/:id',authenticate,allowRoles('admin'),route(async(req,res)=>{
   const {data:p}=await adminDb.from('profiles').select('id,role').eq('id',req.params.id).maybeSingle();
   if(!p||p.role!=='student')return res.status(404).json({message:'Student not found.'});
-  const {error}=await adminDb.auth.admin.deleteUser(p.id);if(error)return fail(res,error);res.status(204).end();
+  const r=await deleteAccountSafely(p.id,req.profile!.id);if(r.error)return res.status(400).json({message:r.error});await logActivity(req,'deleted','student',p.id);res.status(204).end();
 }));
 
-/** Demo-only: reset the local demo database to the seeded state. Admin only; has no effect outside DEMO_MODE. */
-gutechRouter.post('/demo/reset',authenticate,allowRoles('admin'),route(async(_req,res)=>{
-  if(!DEMO)return res.status(404).json({message:'Not available.'});
-  res.json({reset:true,counts:getStore().reset()});
-}));

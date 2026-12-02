@@ -5,9 +5,11 @@
   "scripts": {
     "test": "node --test api.test.mjs",
     "test:ui": "node ui.test.mjs",
-    "test:smoke": "node smoke.prod.mjs",
-    "test:reset": "node reset-flow.mjs ../backend/api.log",
-    "report": "node make-report.mjs"
+    "test:local": "node run-local.mjs",
+    "shots": "node visual.mjs",
+    "report": "node make-report.mjs",
+    "test:config": "node config-guard.mjs",
+    "actions": "node action-shots.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.49.0"

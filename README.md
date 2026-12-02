@@ -1,84 +1,68 @@
 # GU Tech Student LMS Portal
 
-A web-based learning management system for Ghazali University School of Technology (GU Tech): roll-number login, student dashboard, courses, timetable, attendance, marks & results, assignments, notifications, and an admin/teacher management console.
+Private student, teacher and administrator portal for Ghazali University School of Technology: roll-number sign-in, role-specific dashboards, courses, timetable, attendance, published results, assignments and submissions, notifications, academic calendar and exam schedule, a management console, removable fictional sample accounts, and an admin activity log.
 
-> **Honest status:** everything below was built and tested end to end in **DEMO MODE** (a file-backed demo database with SAMPLE data). A **demo deployment** is live (https://gutech-lms-xi.vercel.app, see [Deployment](#deployment)). It has **not** been run against the production Supabase project (`czvqvnhrlorgeipykrwg`) because no credentials/sign-in were available. See [Known limitations](#known-limitations) and [documentation/STATUS.md](documentation/STATUS.md).
+> **Verification status (read this first).** The application is built to run on the real Supabase project (`czvqvnhrlorgeipykrwg`). **That project could not be accessed** (no credentials or sign-in were available), so real-Supabase authentication, row-level security and the database migrations are **written but not verified**. All automated tests ran against the **local fixtures database** (`DEV_FIXTURES=true`), a development-only stand-in. See [documentation/STATUS.md](documentation/STATUS.md).
 
-## Features
-**Student:** roll-number login, forgot/reset password, dashboard (profile, classes today, next class + room, attendance %, courses, credit hours, announcements, upcoming assignments, recent activity), course list and details (instructor, schedule, materials download, per-course attendance and marks), weekly and daily timetable (free-day states), attendance (overall, per course, history; shows "no records" instead of a misleading 0%), weighted marks/results with grades and GPA, assignments with submission status, notifications with read/unread and deadlines.
-**Admin / teacher** (`/manage`): students (create/edit/delete/enroll), courses, timetable, attendance sheets (edit past dates), marks (validated, weighted), assignments, announcements, materials upload. Create/read/update/delete with validation, delete confirmations, loading/success/error states. Teachers only see their own courses; students get 403 on every admin endpoint.
-**Quality:** reusable skeleton/spinner loaders with 15 s request timeout and retry on failure (no infinite loaders), reduced-motion support, responsive 320 px to desktop layout, `noindex` (private portal).
+## What is in the box
+| Area | Highlights |
+|---|---|
+| **Student** | Dashboard (profile, classes today, next class, attendance %, courses, credit hours, announcements, deadlines, activity), courses with progress, weekly/daily timetable, attendance with "classes needed to reach 75%", published results with grades and GPA, assignments with submission and feedback, notifications (read/unread), calendar and exams, profile |
+| **Teacher** | Dashboard (today's schedule, attendance tasks, grading queue, deadlines), attendance marking with **Present / Late / Absent / Excused buttons**, marks entry with validation and **draft → publish**, assignments, submission review and grading, materials, announcements (own courses), per-course analytics |
+| **Administrator** | Dashboard with real statistics and charts, students, teachers, courses, enrolments, timetable, attendance, marks, assignments, materials, scheduled announcements, academic calendar and exam schedule, sample-account manager, activity log |
+| **Platform** | Role-based access control, Row Level Security policies, server-side validation, strong password rules, rate-limited login that never reveals whether a roll number exists, request timeouts, skeleton loaders, toasts and confirmation dialogs, responsive layout (mobile to desktop), `noindex` private portal |
 
-## Technologies
-React 18 + TypeScript + Vite + React Query + React Router (frontend) · Node + Express + TypeScript + zod + helmet + rate limiting (backend) · Supabase (Postgres, Auth, Storage, RLS) in production, in-process demo database in DEMO MODE · Playwright (e2e) · node:test (unit).
-
-## Folder structure
+## Repository layout
 ```
-frontend/        React app (src/pages, src/components, src/lib). .env.demo = demo-mode config (no secrets)
-backend/         Express API. src/routes (gutech.ts = GU Tech API, index.ts = base CRUD), src/lib/academics.ts (pure calculations),
-                 src/demo (DEMO MODE database, RLS emulation, seed data), scripts/seed-supabase.ts, tests/
-database/        schema.sql (baseline) and migrations/001_gutech_academic.sql (GU Tech additions, additive and idempotent)
-e2e/             api.test.mjs (19 API workflow tests) and ui.test.mjs (63 real-browser checks)
-documentation/   STATUS.md, DATABASE.md, DEMO_DATA.md, ARCHITECTURE.md, ASSETS.md
-submission/      GU_Tech_LMS_Project_Report.pdf and the screenshots it uses
-assets/          put reference screenshots here
+frontend/        React 18 + TypeScript + Vite (src/pages by role, src/components design system)
+backend/         Express + TypeScript API (src/routes, src/lib, src/seed = sample data, src/dev = local fixtures ONLY)
+database/        schema.sql (baseline) + migrations/001_gutech_academic.sql + 002_roles_publishing_calendar.sql
+e2e/             API tests, browser tests, configuration-guard test, report and screenshot tooling
+documentation/   STATUS, DATABASE, SAMPLE_DATA, ARCHITECTURE, ASSETS, PORTFOLIO_UPDATE
+submission/      GU_Tech_LMS_Project_Report.pdf and its screenshots
 ```
 
-## Quick start: DEMO MODE (works with no external services)
+## Setup with the real Supabase project
 Requires Node 20+.
+1. **Environment.** Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env`; fill in the URL, anon key and (backend only) service-role key. Never commit `.env`. If a required value is missing the API refuses to start and the frontend shows a configuration error; **nothing falls back to fake data**.
+2. **Database.** Inspect the live schema, then apply the migrations in order: see [documentation/DATABASE.md](documentation/DATABASE.md). They are additive and idempotent.
+3. **First administrator.** Create a user in Supabase Auth, then `update public.profiles set role='admin' where email='…';`.
+4. **Optional sample accounts** (fictional, flagged `is_sample`): `cd backend && npm run seed:supabase` (see [documentation/SAMPLE_DATA.md](documentation/SAMPLE_DATA.md)). Passwords are random and written to a git-ignored file.
+5. **Run.** `cd backend && npm install && npm run dev` (port 4000), `cd frontend && npm install && npm run dev` (port 5173).
+
+## Local testing (no Supabase needed)
+`DEV_FIXTURES=true` runs the API on a local file-backed fixtures database with the same sample data. It exists for development and the automated tests only and is refused when `NODE_ENV=production`.
 ```
-cd backend  && npm install && npm run reset:demo      # creates .demo-data/ with SAMPLE data
-cd backend  && npm run dev:demo                        # API on http://localhost:4000
-cd frontend && npm install && npm run dev:demo         # UI  on http://localhost:5173
+cd backend  && npm install && npm run reset:fixtures && npm run dev:fixtures     # API on :4000
+cd frontend && npm install && npm run dev:fixtures                               # UI on :5173 (shows a "LOCAL DEV FIXTURES" bar)
 ```
-Open http://localhost:5173. The login page shows the demo accounts (click "use demo student").
+Fixture logins are listed in `backend/src/seed/sampleData.ts` (they are not shown in the UI).
 
-### Demo accounts (SAMPLE / DEMO only, never use these on a real deployment)
-| Role | Login | Password |
-|---|---|---|
-| Student | roll number `DEMO-2024-001` | `DemoStudent#2024` |
-| Admin | `admin@demo.gutech.local` | `DemoAdmin#2024x` |
-| Teacher | `teacher@demo.gutech.local` (own courses: CS-101, CS-102) | `DemoTeacher#2024` |
-
-Seven more students `DEMO-2024-002` to `DEMO-2024-008` use `DemoStudent#2024`. Demo mode only: these passwords exist only in the local demo database and in `backend/src/demo/seedData.ts`.
-
-### Sample data: load and reset
-`documentation/DEMO_DATA.md` lists exactly what is created. All ids are deterministic.
-- `npm run seed:demo` (in `backend/`): upserts the sample data. Safe to run repeatedly; no duplicates; adds newly due attendance days; leaves other rows alone.
-- `npm run reset:demo`: deletes the local demo database file (`backend/.demo-data/`) and reseeds. It can only touch that local file, never Supabase. (Admins can also `POST /api/demo/reset`.)
-- Demo records are labelled SAMPLE/DEMO. Course names are generic; codes, timetable, rooms, instructors and the grading scale are illustrative, **not official GU Tech data**.
-
-## Production setup with Supabase
-1. Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env`; fill in the keys for your project. Never commit `.env`. The service-role key is used only by the backend.
-2. Database: follow [documentation/DATABASE.md](documentation/DATABASE.md) (inspect the live schema first; apply `database/migrations/001_gutech_academic.sql`).
-3. Optional demo data in Supabase (not run or verified): `cd backend && npm run seed:supabase` (add `-- --reset` to remove only the seed's own rows/users). Creates the same demo accounts in your project; delete them before real use.
-4. Run: `cd backend && npm run dev` and `cd frontend && npm run dev`.
-
-## Testing
+## Quality checks (all runnable)
 ```
-cd backend && npm test                  # 6 unit tests: attendance %, weighted result, grades, next class
-cd backend && npm run typecheck && cd ../frontend && npm run typecheck
-cd backend && npm run build && cd ../frontend && npm run build
-# with demo backend + demo frontend running (see Quick start), on a clean demo DB:
-cd e2e && npm install && npm run test        # 19 API workflow/permission tests
-cd e2e && npm run test:ui                    # 63 real-browser checks; screenshots saved to ../submission/screenshots (needs Microsoft Edge or Chrome)
+cd backend  && npm run lint && npm run typecheck && npm test           # ESLint, tsc strict, 8 unit tests
+cd frontend && npm run lint && npm run typecheck && npm run build
+cd e2e && npm install && npm run test:config                          # production path fails closed without config
+cd e2e && npm run test:local                                          # resets fixtures, then 24 API tests + 121 browser checks
 ```
-The e2e tests change demo data; run `npm run reset:demo` (backend stopped) before re-running them.
-Lint: `cd backend && npm run lint` and `cd frontend && npm run lint` (ESLint + typescript-eslint + react-hooks; both clean).
-Production smoke test (read-only): `cd e2e && APP=https://gutech-lms-xi.vercel.app SHOTS=../submission/prod/ node smoke.prod.mjs` (20 checks).
+`test:local` needs Microsoft Edge or Chrome. Tests that ran against fixtures say so in their output and in the report.
+
+## Security model
+- Browser holds only the Supabase anon key. The service-role key lives only in the API, which uses it for roll-number lookup, account creation/deletion, storage upload and the activity log.
+- Data is read and written with the **caller's JWT** (`scopedDb`), so RLS applies. Students see only their own attendance and **published** marks; teachers only their own courses; admin-only writes for courses, enrolments, timetable, exams and calendar.
+- A database trigger stops non-admins changing role, roll number, email, program, semester, `is_sample` or `is_active`. Deactivated accounts lose role privileges in RLS and are banned in Auth.
+- Sample accounts: flagged, never selectable together with genuine accounts, typed confirmation for bulk removal.
+- Login errors are generic and rate limited; passwords require 12+ characters; uploads are type- and size-limited; the portal sends `noindex`, `X-Frame-Options` and `nosniff`.
 
 ## Deployment
-**Live DEMO (Vercel):** frontend https://gutech-lms-xi.vercel.app (project `gutech-lms`), API https://gutech-lms-api-ecru.vercel.app (project `gutech-lms-api`). Demo mode, SAMPLE data, not connected to Supabase.
-- API (`backend/`): `vercel.json` + `api/index.js` run the compiled Express app as one serverless function. Environment (production): `DEMO_MODE=true`, `DEMO_DATA_DIR=/tmp/gutech-demo`, `DEMO_JWT_SECRET` (random, stored only in Vercel), `TRUST_PROXY=1`, `INSTITUTE_TZ`, `FRONTEND_ORIGIN`, `PUBLIC_API_URL`.
-- Frontend (`frontend/`): `vercel.json` proxies `/api`, `/auth/v1` and `/demo/files` to the API (same-origin, no CORS) and adds security/noindex headers.
-- Redeploy: `cd backend && vercel deploy --prod --yes`; `cd frontend && vercel deploy --prod --yes` (needs `vercel login`; `.vercel/` is git-ignored).
-- **Real production** needs the Supabase project: set `DEMO_MODE` off, provide `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` on the API, and `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` on the frontend.
+- API: `backend/vercel.json` + `api/index.js` run the compiled Express app as one serverless function. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_ORIGIN`, `TRUST_PROXY=1`, `INSTITUTE_TZ` as project environment variables. Do **not** set `DEV_FIXTURES`.
+- Frontend: set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL=/api`; in `frontend/vercel.json` replace `REPLACE-WITH-YOUR-API-PROJECT` with the API origin.
+- Deploy only after the checks above pass and the real database has been verified. **The current live site still runs the previous version** (see STATUS), because the new version needs Supabase credentials to start.
 
 ## Known limitations
-- The live Vercel deployment is a DEMO on serverless: its demo database lives in each function instance's temporary storage, so data you create there can disappear or look inconsistent when a new instance starts. Do the admin-change demonstration locally. Anyone with the URL can use the published demo logins.
-- Never run against the real `czvqvnhrlorgeipykrwg` project: the migration is unapplied and RLS policies there are unverified; demo mode emulates, but does not prove, the policies.
-- Password-reset emails depend on Supabase Auth email/SMTP settings. In demo mode the reset link is printed to the API console instead.
-- Assignment submissions are text responses (file submissions are not implemented). Course materials upload through the backend (10 MB, PDF/Word/PowerPoint/image/text).
-- Grading scale and attendance eligibility threshold (75%) are DEMO settings; the official GU Tech policy was not available.
-- Design follows the written brief; the reference screenshots/video and official logo were not available locally, so a "GU" text mark is used until `frontend/src/assets/brand/logo.png` is added.
-- Session is stored by the browser a moment after login; a hard reload in that first split second signs the user out.
+- Real Supabase auth, RLS and storage were not exercised (no access). The migrations have never been applied to `czvqvnhrlorgeipykrwg`.
+- Assignment submissions are text responses; file submissions are not implemented. Course materials upload through the API (10 MB).
+- Password-reset email delivery depends on Supabase Auth email settings.
+- The grading scale, the 75% attendance target and all sample academic data are placeholders, not GU Tech policy.
+- The emblem is a newly designed portal mark, **not** the university's official logo. Put an official logo at `frontend/src/assets/brand/logo.png` to replace it everywhere.
+- The reference screenshots and the original design video were not available to this project.

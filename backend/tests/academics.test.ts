@@ -4,8 +4,8 @@ import { summarizeAttendance, courseResult, gradeFor, nextSlot, pct } from '../s
 
 test('attendance: present+late count, none recorded gives null not 0%', () => {
   assert.equal(summarizeAttendance([]).percentage, null);
-  const r = summarizeAttendance([{ course_id: 'a', status: 'present' }, { course_id: 'a', status: 'late' }, { course_id: 'a', status: 'absent' }, { course_id: 'b', status: 'leave' }]);
-  assert.equal(r.total, 4); assert.equal(r.attended, 2); assert.equal(r.percentage, 50);
+  const r = summarizeAttendance([{ course_id: 'a', status: 'present' }, { course_id: 'a', status: 'late' }, { course_id: 'a', status: 'absent' }, { course_id: 'b', status: 'excused' }]);
+  assert.equal(r.total, 3); assert.equal(r.attended, 2); assert.equal(r.excused, 1); assert.equal(r.percentage, 66.7);
   assert.deepEqual(r.byCourse.get('a'), { total: 3, attended: 2 });
 });
 test('pct rounds to one decimal and guards zero', () => { assert.equal(pct(33, 40), 82.5); assert.equal(pct(1, 0), null); });

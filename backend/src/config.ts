@@ -1,9 +1,29 @@
 import 'dotenv/config';
 import { z } from 'zod';
-const demo = process.env.DEMO_MODE === 'true';
-const supa = (v: z.ZodString) => (demo ? v.default('demo-mode-unused') : v);
-const schema=z.object({PORT:z.coerce.number().default(4000),NODE_ENV:z.enum(['development','test','production']).default('development'),FRONTEND_ORIGIN:z.string().url().default('http://localhost:5173'),SUPABASE_URL:demo?z.string().default('http://demo.invalid'):z.string().url(),SUPABASE_ANON_KEY:supa(z.string().min(1)),SUPABASE_SERVICE_ROLE_KEY:supa(z.string().min(1)),MAX_UPLOAD_BYTES:z.coerce.number().int().positive().default(10_485_760)});
-const parsed=schema.safeParse(process.env);
-if(!parsed.success){console.error('Invalid environment configuration:',parsed.error.flatten().fieldErrors);process.exit(1)}
-export const env=parsed.data;
-export const DEMO_MODE=demo;
+
+/** Local development/testing fixtures (fake in-process Supabase). Never allowed in production. */
+export const DEV_FIXTURES = process.env.DEV_FIXTURES === 'true';
+if (DEV_FIXTURES && process.env.NODE_ENV === 'production') {
+  console.error('Refusing to start: DEV_FIXTURES=true is not allowed when NODE_ENV=production. Configure real Supabase credentials.');
+  process.exit(1);
+}
+
+const required = (v: z.ZodString) => v; // real Supabase settings are mandatory unless fixtures are on
+const supabaseUrl = DEV_FIXTURES ? z.string().default('http://fixtures.invalid') : z.string().url();
+const schema = z.object({
+  PORT: z.coerce.number().default(4000),
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  FRONTEND_ORIGIN: z.string().url().default('http://localhost:5173'),
+  SUPABASE_URL: supabaseUrl,
+  SUPABASE_ANON_KEY: DEV_FIXTURES ? z.string().default('fixtures') : required(z.string().min(1)),
+  SUPABASE_SERVICE_ROLE_KEY: DEV_FIXTURES ? z.string().default('fixtures') : required(z.string().min(1)),
+  MAX_UPLOAD_BYTES: z.coerce.number().int().positive().default(10_485_760),
+  SAMPLE_EMAIL_DOMAIN: z.string().default('gutech-sample.example.com'),
+});
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  const missing = Object.keys(parsed.error.flatten().fieldErrors).join(', ');
+  console.error(`Invalid or missing environment configuration: ${missing}.\nSet SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY (see backend/.env.example). The API will not fall back to fake data.`);
+  process.exit(1);
+}
+export const env = parsed.data;

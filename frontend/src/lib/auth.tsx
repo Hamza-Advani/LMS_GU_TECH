@@ -4,8 +4,8 @@ import { supabase } from './supabase';
 import { api } from './api';
 
 export type Role = 'admin' | 'teacher' | 'student';
-export type Profile = { id: string; full_name: string; email: string; role: Role; department?: string | null; avatar_url?: string | null; roll_number?: string | null; program?: string | null; semester?: number | null };
-type AuthValue = { session: Session | null; profile: Profile | null; loading: boolean; profileError: string; signIn: (id: string, pw: string) => Promise<void>; signOut: () => Promise<void> };
+export type Profile = { id: string; full_name: string; email: string; role: Role; department?: string | null; avatar_url?: string | null; roll_number?: string | null; program?: string | null; semester?: number | null; phone?: string | null; is_sample?: boolean; is_active?: boolean };
+type AuthValue = { session: Session | null; profile: Profile | null; loading: boolean; profileError: string; signIn: (id: string, pw: string) => Promise<void>; signOut: () => Promise<void>; setProfile: (p: Profile) => void };
 const Ctx = createContext<AuthValue>(null as never);
 export const useAuth = () => useContext(Ctx);
 
@@ -42,6 +42,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
   const signOut = useCallback(async () => { await supabase.auth.signOut(); setProfile(null); }, []);
 
-  const value = useMemo(() => ({ session, profile, loading, profileError, signIn, signOut }), [session, profile, loading, profileError, signIn, signOut]);
+  const value = useMemo(() => ({ session, profile, loading, profileError, signIn, signOut, setProfile }), [session, profile, loading, profileError, signIn, signOut]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

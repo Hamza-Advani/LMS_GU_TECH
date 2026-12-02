@@ -5,6 +5,7 @@ dist/
 !.env.example
 .temp/
 !.env.demo
-.demo-data/
+.dev-data/
 
 .vercel
+.sample-credentials.json

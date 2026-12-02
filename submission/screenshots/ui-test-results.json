@@ -1,0 +1,613 @@
+{
+ "run": "2026-12-02T13:52:45.256Z",
+ "target": "http://localhost:5173",
+ "passed": 121,
+ "total": 121,
+ "results": [
+  {
+   "name": "Login: \"Welcome Back\" heading and GU Tech brand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Login: no demo panel, demo-mode wording or fake login shortcuts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Login: empty submit shows validation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Login: invalid credentials show a generic error and stay on /login",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Login: password visibility toggle",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Login: forgot password gives the generic confirmation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Routes: protected pages redirect to /login when signed out",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: personalised dashboard greeting",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: profile summary (roll no., program, department, semester)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: stats from the database (5 courses, 14 credit hours, attendance %, next class)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: announcements, upcoming assignments, recent activity, notifications cards",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: sidebar shows only student sections",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: breadcrumb and branded sidebar present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: course list shows the five sample courses with progress bars",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: course detail has instructor, credits, attendance, result, schedule, materials, assignments",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: breadcrumb shows the course code on the detail page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: material download delivers the file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: weekly timetable with rooms, instructors and weekend free state",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: daily timetable free-day state",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: attendance shows overall ring, per-course bars, breakdown and history",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: attendance history filter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: results show GPA, grades, weights; the unpublished English midterm is hidden",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: empty submission is rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: submission succeeds with a confirmation toast",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: submitted assignment moves to the Submitted tab",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: calendar lists upcoming exams and academic dates",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: mark one announcement as read lowers the unread count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: mark all as read",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: deadlines tab lists upcoming assignments",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: profile locks identity fields and only allows a phone number edit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: phone update saves with a toast",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: change-password dialog validates length",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: change-password dialog validates confirmation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: dialog closes with Escape",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: blocked from admin and teacher pages (redirected home)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Student: logout works and protected routes redirect again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher: dedicated dashboard greeting",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher: dashboard shows courses, students, attendance tasks, grading queue, deadlines",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher: sidebar shows only teacher sections",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher attendance: each student has Present / Late / Absent / Excused buttons (not a dropdown)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher attendance: Save is disabled until every student has a status",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher attendance: \"Mark all present\" selects everyone and enables Save",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher attendance: selected status has a clear pressed state",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher attendance: save shows a success toast",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher attendance: saved sheet reloads with the same statuses (edit mode, no duplicates)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher attendance: an authorised correction saves",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher attendance: other teachers' courses are not offered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher marks: marks above the maximum are flagged and block saving",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher marks: valid marks enable Save",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher marks: saved as a draft with a toast",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher marks: the new assessment is listed as a draft",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher marks: publish confirms",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Cross-role: published quiz is visible to the student",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Cross-role: teacher-saved attendance appears in the student history",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher marks: unpublish asks for confirmation and hides the marks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher assignments: the form validates required fields",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher assignments: create succeeds",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher submissions: marks above the assignment maximum are rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher submissions: grading with feedback saves",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher materials: upload form validates",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher materials: upload succeeds",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher materials: delete asks for confirmation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher materials: delete succeeds",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher announcements: teachers can only target their own courses (no campus-wide option)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Teacher announcements: publish succeeds",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin: dashboard totals, attendance overview, pending tasks, enrolment charts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin: sidebar has People / Academics / Campus management sections",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin students: the form validates required fields",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin students: weak passwords are rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin students: create succeeds",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin students: search finds the new student and they are NOT marked sample",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin students: edit succeeds",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin courses: a duplicate course code is rejected with a message",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin courses: create with an instructor succeeds",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin courses: the instructor is shown in the table",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin courses: edit succeeds",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin enrollments: enrolling a student works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin enrollments: removing a student asks for confirmation and works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin timetable: end time before start time is rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin timetable: valid slot saves",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin calendar: an end date before the start date is rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin calendar: event saves",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin calendar: exam saves",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin announcements: a scheduled campus announcement saves",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin: marks tool available",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Admin: attendance tool available",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Cross-role: the admin's calendar event and exam reach students",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Cross-role: a scheduled announcement is NOT shown to students before its time",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Cross-role: the newly registered student can sign in with the roll number and sees the course admin enrolled them in",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Cross-role: the timetable slot the admin added shows for the new student",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: lists flagged accounts with SAMPLE badges, search and filters",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: search narrows the list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: the genuine student created earlier is not listed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: creation shows the generated login and a one-time password",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: the new sample account is a real working login",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: deactivate toggle works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: a deactivated account cannot sign in",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: reactivate works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: edit works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: delete asks for confirmation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: delete works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: the signed-in administrator cannot delete themselves",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: \"remove all\" needs the typed phrase",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: typing the phrase enables the destructive button",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sample accounts: cancelling leaves every account in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Activity log: administrative changes are recorded (accounts, courses, timetable, announcements)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Activity log: filter by record type",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive mobile (390px) student: no horizontal overflow on 9 pages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive mobile student: the navigation drawer opens and closes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive mobile (390px) teacher: no horizontal overflow on 9 pages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive mobile teacher: the navigation drawer opens and closes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive mobile (390px) admin: no horizontal overflow on 13 pages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive mobile admin: the navigation drawer opens and closes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive mobile admin: the form dialog fits the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive tablet (820px) student: no horizontal overflow on 9 pages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive tablet (820px) teacher: no horizontal overflow on 9 pages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive tablet (820px) admin: no horizontal overflow on 13 pages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive desktop (1366px) student: no horizontal overflow on 9 pages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive desktop (1366px) teacher: no horizontal overflow on 9 pages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Responsive desktop (1366px) admin: no horizontal overflow on 13 pages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Browser console: no unexpected errors across all flows",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
