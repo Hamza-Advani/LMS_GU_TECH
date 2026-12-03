@@ -30,7 +30,7 @@ try {
   const b = await chromium.launch({ executablePath: EXE, headless: true }); const p = await b.newPage();
   await p.goto('http://localhost:4173/login'); await p.waitForTimeout(1200);
   const text = await p.locator('body').innerText();
-  check('Frontend: a production build without Supabase settings shows a clear configuration error', /not configured/i.test(text) && /VITE_SUPABASE_URL/.test(text), text.slice(0, 120));
+  check('Frontend: a production build without Supabase settings shows a clear configuration error', /not configured/i.test(text) && /VITE_SUPABASE/.test(text), text.slice(0, 120));
   check('Frontend: no sign-in form is offered when unconfigured, and no demo/fake shortcuts', !/Sign In/.test(text) && !/demo/i.test(text));
   await b.close();
 } finally { spawnSync(`taskkill /pid ${srv.pid} /T /F`, { shell: true, stdio: 'ignore' }); }

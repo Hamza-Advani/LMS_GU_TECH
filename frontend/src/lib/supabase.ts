@@ -3,7 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 /** Set when the build has no Supabase settings. The app then shows a clear configuration error instead of guessing a server. */
-export const CONFIG_ERROR = !url || !key ? 'This portal is not configured: VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be set when building the frontend.' : null;
+const missing = [!url && 'VITE_SUPABASE_URL', !key && 'VITE_SUPABASE_ANON_KEY'].filter(Boolean).join(' and ');
+export const CONFIG_ERROR = missing ? `This portal is not configured: ${missing} must be set when building the frontend. Put them in frontend/.env.local (local) or the Vercel project's environment variables (production), then restart the dev server or rebuild.` : null;
 
 /** "Remember me": when ticked the session persists across browser restarts (localStorage); otherwise it ends with the tab (sessionStorage). */
 const REMEMBER = 'gutech.remember';
