@@ -18,6 +18,8 @@ const schema = z.object({
   SUPABASE_ANON_KEY: DEV_FIXTURES ? z.string().default('fixtures') : required(z.string().min(1)),
   SUPABASE_SERVICE_ROLE_KEY: DEV_FIXTURES ? z.string().default('fixtures') : required(z.string().min(1)),
   MAX_UPLOAD_BYTES: z.coerce.number().int().positive().default(10_485_760),
+  /** Comma-separated emails of ADMIN accounts allowed to preview the Teacher/Student panels (temporary testing aid). Empty = feature off. */
+  ROLE_SWITCH_EMAILS: z.string().default(''),
   SAMPLE_EMAIL_DOMAIN: z.string().default('gutech-sample.example.com'),
 });
 const parsed = schema.safeParse(process.env);
@@ -27,3 +29,4 @@ if (!parsed.success) {
   process.exit(1);
 }
 export const env = parsed.data;
+export const ROLE_SWITCH_EMAILS = new Set(env.ROLE_SWITCH_EMAILS.split(',').map(s => s.trim().toLowerCase()).filter(Boolean));

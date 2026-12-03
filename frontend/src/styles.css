@@ -398,3 +398,9 @@ a.task:hover { border-color: var(--m-300); transform: translateX(2px); color: in
 .content > *, .grid > *, .stack > * { min-width: 0; }
 .table td, .table th { overflow-wrap: anywhere; }
 @media (max-width: 520px) { .mark-row .seg { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; } .mark-row .seg button { justify-content: center; } .mark-row .row { justify-content: flex-start !important; } }
+
+/* temporary role switcher */
+.role-switch { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; background: var(--m-900); color: #fff; padding: 8px clamp(12px, 3vw, 28px); font-size: 13px; }
+.role-switch .seg { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / 12%); }
+.role-switch .seg button { border: 0; background: transparent; color: #fff; font-weight: 700; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.role-switch .seg button[aria-pressed=true] { background: #fff; color: var(--m-800); }

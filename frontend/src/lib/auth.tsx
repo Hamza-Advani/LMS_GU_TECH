@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { setRemember, supabase } from './supabase';
-import { api } from './api';
+import { api, setViewAs } from './api';
 
 export type Role = 'admin' | 'teacher' | 'student';
-export type Profile = { id: string; full_name: string; email: string; role: Role; department?: string | null; avatar_url?: string | null; roll_number?: string | null; program?: string | null; semester?: number | null; phone?: string | null; is_sample?: boolean; is_active?: boolean };
+export type Profile = { id: string; full_name: string; email: string; role: Role; department?: string | null; avatar_url?: string | null; roll_number?: string | null; program?: string | null; semester?: number | null; phone?: string | null; is_sample?: boolean; is_active?: boolean; real_role?: Role; can_switch?: boolean };
 type AuthValue = { session: Session | null; profile: Profile | null; loading: boolean; profileError: string; signIn: (id: string, pw: string, remember?: boolean) => Promise<void>; signOut: () => Promise<void>; setProfile: (p: Profile) => void };
 const Ctx = createContext<AuthValue>(null as never);
 export const useAuth = () => useContext(Ctx);
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.setSession(t);
     if (error) throw new Error('Could not start your session. Please try again.');
   }, []);
-  const signOut = useCallback(async () => { await supabase.auth.signOut(); setProfile(null); }, []);
+  const signOut = useCallback(async () => { setViewAs(null); await supabase.auth.signOut(); setProfile(null); }, []);
 
   const value = useMemo(() => ({ session, profile, loading, profileError, signIn, signOut, setProfile }), [session, profile, loading, profileError, signIn, signOut]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

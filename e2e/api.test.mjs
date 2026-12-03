@@ -31,6 +31,29 @@ before(async () => {
 });
 
 // ------------------------------------------------------------ authentication
+const viewAs = (token, role) => ({ token, headers: { 'x-view-as': role } });
+const callAs = async (method, path, token, role) => { const r = await fetch(BASE + path, { method, headers: { authorization: 'Bearer ' + token, ...(role ? { 'x-view-as': role } : {}) } }); return { status: r.status, json: await r.json().catch(() => null) }; };
+test('role preview: allow-listed admin can act as teacher and student; everyone else cannot', async () => {
+  const me = (await callAs('GET', '/api/users/me', tok.a)).json; assert.equal(me.can_switch, true); assert.equal(me.role, 'admin');
+  const asT = (await callAs('GET', '/api/users/me', tok.a, 'teacher')).json; assert.equal(asT.role, 'teacher'); assert.equal(asT.real_role, 'admin');
+  assert.equal((await callAs('GET', '/api/dashboard/teacher', tok.a, 'teacher')).status, 200, 'teacher dashboard while previewing teacher');
+  assert.equal((await callAs('GET', '/api/dashboard/admin', tok.a, 'teacher')).status, 403, 'admin-only endpoint blocked while previewing teacher');
+  assert.equal((await callAs('GET', '/api/dashboard', tok.a, 'student')).status, 200, 'student dashboard while previewing student');
+  assert.equal((await callAs('GET', '/api/dashboard/admin', tok.a, 'student')).status, 403);
+  assert.equal((await callAs('GET', '/api/dashboard/admin', tok.a)).status, 200, 'without the header the admin is an admin again');
+  // a teacher or student sending the header gains nothing
+  assert.equal((await callAs('GET', '/api/dashboard/admin', tok.t, 'admin')).status, 403);
+  assert.equal((await callAs('GET', '/api/admin/students', tok.s, 'admin')).status, 403);
+  assert.equal((await callAs('GET', '/api/users/me', tok.t, 'admin')).json.role, 'teacher');
+  assert.equal((await callAs('GET', '/api/users/me', tok.s, 'teacher')).json.can_switch, false);
+});
+test('forgot password: always the same neutral answer for unknown accounts; never claims a bad request worked', async () => {
+  const known = await call('POST', '/api/auth/forgot', { body: { identifier: ADMIN.identifier } });
+  const unknown = await call('POST', '/api/auth/forgot', { body: { identifier: 'nobody.at.all@example.com' } });
+  assert.equal(known.status, 200); assert.equal(unknown.status, 200); assert.equal(known.json.message, unknown.json.message);
+  assert.equal((await call('POST', '/api/auth/forgot', { body: {} })).status === 200, true, 'invalid input gets the same neutral reply (no enumeration)');
+});
+
 test('login: invalid credentials give one generic error (no account enumeration)', async () => {
   const wrong = await call('POST', '/api/auth/login', { body: { identifier: STUDENT.identifier, password: 'nope-nope-nope' } });
   const unknown = await call('POST', '/api/auth/login', { body: { identifier: 'NOPE-0000-999', password: 'nope-nope-nope' } });

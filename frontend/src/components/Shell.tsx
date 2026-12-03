@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BellRing, BookOpen, CalendarClock, CalendarDays, ChevronRight, ClipboardCheck, ClipboardList, FileUp, FlaskConical, GraduationCap, LayoutDashboard, Library, LogOut, Megaphone, Menu, Percent, ScrollText, UserCircle, UserCog, Users, UsersRound, X } from 'lucide-react';
 import { useAuth, type Role } from '../lib/auth';
-import { api } from '../lib/api';
+import { api, setViewAs } from '../lib/api';
 import { useMeta } from '../lib/meta';
 import { Brand, initials } from './ui';
 
@@ -110,6 +110,7 @@ export function Shell() {
         </aside>
         {open && <button className="scrim" aria-label="Close menu" onClick={() => setOpen(false)} />}
         <div className="main">
+          {profile!.can_switch && <RoleSwitcher />}
           {meta?.devFixtures && <div role="note" style={{ background: 'var(--ink)', color: '#fff', textAlign: 'center', fontSize: 12.5, fontWeight: 700, padding: '6px 10px' }}>LOCAL DEV FIXTURES: this API is not connected to Supabase</div>}
           <header className="topbar">
             <button className="icon-btn menu-only" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={22} /></button>
@@ -121,5 +122,27 @@ export function Shell() {
         </div>
       </div>
     </CrumbCtx.Provider>
+  );
+}
+
+/** Temporary testing aid: lets the allow-listed administrator preview the Teacher and Student panels. The server enforces it. */
+function RoleSwitcher() {
+  const { profile } = useAuth();
+  const qc = useQueryClient();
+  const nav = useNavigate();
+  const active = profile!.role;
+  const pick = (r: Role) => {
+    setViewAs(r === 'admin' ? null : r);
+    qc.clear();
+    nav('/', { replace: true });
+    location.reload();
+  };
+  return (
+    <div role="region" aria-label="Role preview" className="role-switch">
+      <span>Testing mode · signed in as <b>{profile!.real_role}</b> · active panel: <b data-testid="active-role">{active}</b></span>
+      <div className="seg" role="group" aria-label="Switch panel">
+        {(['admin', 'teacher', 'student'] as Role[]).map(r => <button key={r} type="button" aria-pressed={active === r} onClick={() => active !== r && pick(r)}>{r[0].toUpperCase() + r.slice(1)}</button>)}
+      </div>
+    </div>
   );
 }

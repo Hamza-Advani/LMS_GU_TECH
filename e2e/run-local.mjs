@@ -13,7 +13,7 @@ const stop = c => { try { spawnSync(`taskkill /pid ${c.pid} /T /F`, { shell: tru
 const waitFor = async (url, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if ((await fetch(url)).ok) return; } catch { /* not up yet */ } await new Promise(r => setTimeout(r, 500)); } throw new Error(`timeout waiting for ${url}`); };
 
 let api; let exit = 0;
-const startApi = async () => { sh('npm run reset:fixtures', path.join(root, 'backend')); api = start('node dist/index.js', path.join(root, 'backend'), { DEV_FIXTURES: 'true' }); await waitFor('http://localhost:4000/health'); };
+const startApi = async () => { sh('npm run reset:fixtures', path.join(root, 'backend')); api = start('node dist/index.js', path.join(root, 'backend'), { DEV_FIXTURES: 'true', ROLE_SWITCH_EMAILS: 'sara.imran@gutech-sample.example.com' }); await waitFor('http://localhost:4000/health'); };
 try {
   sh('npm run build', path.join(root, 'backend'));
   const fe = start('npx vite --mode fixtures --port 5173 --strictPort', path.join(root, 'frontend')); void fe;

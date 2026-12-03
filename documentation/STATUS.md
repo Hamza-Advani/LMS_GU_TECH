@@ -38,3 +38,7 @@ Provide `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` in `bac
 ## Security notes
 - No secret or sample password is committed. Sample credentials are written to `backend/.sample-credentials.json` (git-ignored).
 - Credentials found in the original LMS folder (a different Supabase project) must be rotated by their owner; a copy exists in the local backup archive under `D:\Portel_backups`.
+
+## Temporary role preview and password reset (added 2026-12-03)
+- `ROLE_SWITCH_EMAILS` (backend env) lists admin accounts allowed to preview the Teacher and Student panels via a switcher bar ("Testing mode · active panel"). The API honours the `X-View-As` header only for a verified admin whose email is on that list; for everyone else it is ignored (tested). Data is still read with the admin's own token, so the teacher/student panels show the correct interface and role gating but only that account's own records. Remove the variable when permanent accounts exist.
+- Forgot password: the API now returns an error (not a success message) if the reset email cannot be sent. Verified end to end **on the local fixtures database only** (request, link, new password, old password rejected, login with the new one). Real email delivery depends on Supabase Auth email/SMTP settings and was not tested.

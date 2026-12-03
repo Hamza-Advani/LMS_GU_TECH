@@ -45,7 +45,11 @@ gutechRouter.post('/auth/forgot',authLimiter,route(async(req,res)=>{
   if(s.success){
     const email=await resolveEmail(s.data.identifier);
     const redirect=s.data.redirectTo&&new URL(s.data.redirectTo).origin===new URL(env.FRONTEND_ORIGIN).origin?s.data.redirectTo:`${env.FRONTEND_ORIGIN}/reset-password`;
-    if(email)await authDb.auth.resetPasswordForEmail(email,{redirectTo:redirect});
+    if(email){
+      const {error}=await authDb.auth.resetPasswordForEmail(email,{redirectTo:redirect});
+      // Do not claim success when the email could not be sent (rate limit, mail provider/SMTP problem).
+      if(error)return res.status(error.status===429?429:502).json({message:error.status===429?'Too many reset requests. Please wait a few minutes and try again.':'The reset email could not be sent right now. Please try again later or contact the administrator.'});
+    }
   }
   res.json({message:'If that account exists, a reset link has been sent to its registered email.'});
 }));
