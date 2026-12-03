@@ -10,7 +10,7 @@ import { courseOpts, prof, todayStr, useCourses, useRoster } from './shared';
 type Status = 'present' | 'late' | 'absent' | 'excused';
 const OPTIONS: { value: Status; label: string; icon: JSX.Element }[] = [
   { value: 'present', label: 'Present', icon: <CheckCircle2 size={15} /> }, { value: 'late', label: 'Late', icon: <Clock size={15} /> },
-  { value: 'absent', label: 'Absent', icon: <XCircle size={15} /> }, { value: 'excused', label: 'Excused', icon: <ShieldCheck size={15} /> },
+  { value: 'absent', label: 'Absent', icon: <XCircle size={15} /> }, { value: 'excused', label: 'Leave', icon: <ShieldCheck size={15} /> },
 ];
 
 export function AttendanceMarking() {

@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from './supabase';
+import { setRemember, supabase } from './supabase';
 import { api } from './api';
 
 export type Role = 'admin' | 'teacher' | 'student';
 export type Profile = { id: string; full_name: string; email: string; role: Role; department?: string | null; avatar_url?: string | null; roll_number?: string | null; program?: string | null; semester?: number | null; phone?: string | null; is_sample?: boolean; is_active?: boolean };
-type AuthValue = { session: Session | null; profile: Profile | null; loading: boolean; profileError: string; signIn: (id: string, pw: string) => Promise<void>; signOut: () => Promise<void>; setProfile: (p: Profile) => void };
+type AuthValue = { session: Session | null; profile: Profile | null; loading: boolean; profileError: string; signIn: (id: string, pw: string, remember?: boolean) => Promise<void>; signOut: () => Promise<void>; setProfile: (p: Profile) => void };
 const Ctx = createContext<AuthValue>(null as never);
 export const useAuth = () => useContext(Ctx);
 
@@ -35,8 +35,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Derived: loading until the session is known and, when signed in, until the profile (or an error) has arrived.
   const loading = sessionLoading || (!!token && !profile && !profileError);
 
-  const signIn = useCallback(async (identifier: string, password: string) => {
+  const signIn = useCallback(async (identifier: string, password: string, remember = true) => {
     const t = await api<{ access_token: string; refresh_token: string }>('/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password }) }, { auth: false });
+    setRemember(remember);
     const { error } = await supabase.auth.setSession(t);
     if (error) throw new Error('Could not start your session. Please try again.');
   }, []);

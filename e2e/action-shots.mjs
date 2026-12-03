@@ -21,7 +21,7 @@ const shot = (p, name, full = false) => p.screenshot({ path: `${OUT}${name}.png`
   const { ctx, p } = await as('teacher', 1366, 1500);
   await go(p, '/teach/attendance'); await p.getByLabel('Course', { exact: true }).selectOption({ label: 'CS-101 · Programming Fundamentals' }); await p.getByLabel('Class date').fill('2026-01-07');
   const g = n => p.getByRole('group', { name: `Attendance status for ${n}` }); await g('Hira Malik').waitFor();
-  await p.getByRole('button', { name: 'Mark all present' }).click(); await g('Hira Malik').getByRole('button', { name: 'Absent' }).click(); await g('Bilal Ahmed').getByRole('button', { name: 'Excused' }).click(); await g('Zainab Farooq').getByRole('button', { name: 'Late' }).click();
+  await p.getByRole('button', { name: 'Mark all present' }).click(); await g('Hira Malik').getByRole('button', { name: 'Absent' }).click(); await g('Bilal Ahmed').getByRole('button', { name: 'Leave' }).click(); await g('Zainab Farooq').getByRole('button', { name: 'Late' }).click();
   await p.evaluate(() => window.scrollTo(0, 0)); await shot(p, 'action-attendance-marking');
   await go(p, '/teach/marks'); await p.getByLabel('Course', { exact: true }).selectOption({ label: 'CS-101 · Programming Fundamentals' }); await p.getByLabel('Assessment', { exact: true }).selectOption({ label: '＋ New assessment…' });
   await p.locator('[data-field=assessment]').fill('Quiz 2'); await p.locator('[data-field=max]').fill('20'); await p.locator('[data-field=weight]').fill('5');

@@ -64,5 +64,5 @@ cd e2e && npm run test:local                                          # resets f
 - Assignment submissions are text responses; file submissions are not implemented. Course materials upload through the API (10 MB).
 - Password-reset email delivery depends on Supabase Auth email settings.
 - The grading scale, the 75% attendance target and all sample academic data are placeholders, not GU Tech policy.
-- The emblem is a newly designed portal mark, **not** the university's official logo. Put an official logo at `frontend/src/assets/brand/logo.png` to replace it everywhere.
+- Branding uses the official GU Tech logo, emblem and a campus photograph retrieved from gutech.edu.pk (see [documentation/ASSETS.md](documentation/ASSETS.md)); confirm that their reuse is permitted.
 - The reference screenshots and the original design video were not available to this project.

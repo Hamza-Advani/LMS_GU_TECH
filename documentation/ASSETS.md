@@ -1,12 +1,19 @@
-# Brand and assets
+# Branding assets
 
-## Emblem
-`frontend/src/components/Logo.tsx` draws the GU Tech emblem (university gateway arch containing a "G" monogram) as an SVG, used on the login page, sidebar, loading screen and (via `public/favicon.svg`) as favicon and app icon (`public/icons/*.png`, `manifest.webmanifest`). Regenerate the PNGs with `cd e2e && node icons.mjs` after editing `public/favicon.svg`.
+All branding comes from the official GU Tech website (https://www.gutech.edu.pk/), retrieved on 2026-12-03:
 
-This is a **newly designed portal identity, not the university's official registered logo.** To use the official logo, put it at `frontend/src/assets/brand/logo.png` (or `.svg`/`.jpg`/`.webp`) and rebuild: it replaces the emblem everywhere at build time, with no failing requests when absent.
+| File (frontend/src/assets/brand/) | What it is | Source |
+|---|---|---|
+| `logo-white.png` | Official "GU TECH — Ghazali University School of Technology" logo, original white artwork on transparent background, 1549×553 | website header image "GU TECH logo (Full)" |
+| `logo-maroon.png` | The same artwork recoloured to a single maroon (#850E27) for white backgrounds. Shapes, typography and proportions are unchanged | derived from the file above |
+| `icon.png` | Official round GU emblem (the website's favicon artwork) | website favicon |
+| `campus.jpg` | Photograph of the GU Tech building facade, resized to 1600 px wide JPEG | website home-page hero photograph |
 
-## Colours
-Maroon `#7a1f2b` (`--m-700`) is the primary; scale `--m-50 … --m-950`; white surfaces; warm greys; charcoal `#211a1c`. Adjust the scale in `frontend/src/styles.css` if the official brand value differs.
+`frontend/public/favicon.png` and `frontend/public/icons/*` are resized copies of `icon.png`. Full-size copies are kept in `assets/official/`.
 
-## Reference material
-The four screenshots and the design video mentioned in the brief were **not available** in the working folder; put them in `assets/` if you want them kept with the project. They are not served by the app.
+One component, `src/components/Logo.tsx` (`Logo`, `Brand`, `GuMark`), renders the logo everywhere (login, public pages, sidebar, loading screen). Replace the files above to change the logo in one place.
+
+Notes
+- The site's image server resets direct downloads, so the images were captured from the page as rendered by the browser; the logo and icon were separated from the page background using black/white captures, which is lossless for flat artwork but is not the original file. If the university supplies the original vector/PNG, drop it over `logo-white.png`.
+- The campus photo is one of the photographs published on the official site; the website's terms of use have not been reviewed here. Confirm that its use in the portal is permitted.
+- The Campus Tour page images were not used.

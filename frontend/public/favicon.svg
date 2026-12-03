@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GU Tech emblem">
-  <defs><linearGradient id="g" x1="10" y1="4" x2="54" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#a8323f"/><stop offset=".55" stop-color="#7a1f2b"/><stop offset="1" stop-color="#4f1019"/></linearGradient></defs>
-  <path d="M6 58V28C6 14 17 5 32 5s26 9 26 23v30z" fill="url(#g)"/>
-  <path d="M11 58V28.5C11 17.5 19.5 10 32 10s21 7.5 21 18.5V58" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.6"/>
-  <path d="M40.8 24.2A12.5 12.5 0 1 0 41 40.2V32H31.5" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M17 51.5h30" stroke="#fff" stroke-opacity=".9" stroke-width="2.6" stroke-linecap="round"/>
-</svg>

@@ -7,6 +7,7 @@ import { Button } from './components/ui';
 import { ConfirmProvider, ToastProvider } from './components/Feedback';
 import { Shell } from './components/Shell';
 import { ForgotPassword, Login, ResetPassword } from './pages/Auth';
+import { About, Contact, Help } from './pages/Public';
 import { StudentDashboard } from './pages/dashboards/StudentDashboard';
 import { TeacherDashboard } from './pages/dashboards/TeacherDashboard';
 import { AdminDashboard } from './pages/dashboards/AdminDashboard';
@@ -66,6 +67,9 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/help" element={<Help />} />
             <Route element={<Protected><Shell /></Protected>}>
               <Route index element={<Home />} />
               <Route path="profile" element={<ProfilePage />} />

@@ -42,7 +42,7 @@ export function Attendance() {
               </Card>
               <Card title="Breakdown">
                 <div className="grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
-                  {(['present', 'late', 'absent', 'excused'] as const).map(s => <div key={s} className="row" style={{ justifyContent: 'space-between', padding: '8px 12px', borderRadius: 12, background: 'var(--surface-2)' }}><Badge className={`pill-${s}`}>{STATUS_ICON[s]} {s}</Badge><b style={{ fontSize: 20 }}>{count(s)}</b></div>)}
+                  {(['present', 'late', 'absent', 'excused'] as const).map(s => <div key={s} className="row" style={{ justifyContent: 'space-between', padding: '8px 12px', borderRadius: 12, background: 'var(--surface-2)' }}><Badge className={`pill-${s}`}>{STATUS_ICON[s]} {s === 'excused' ? 'leave' : s}</Badge><b style={{ fontSize: 20 }}>{count(s)}</b></div>)}
                 </div>
               </Card>
             </div>

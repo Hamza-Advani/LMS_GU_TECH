@@ -28,7 +28,7 @@ async function open(w = 1366, h = 820) {
 async function login(page, who, creds = U[who]) {
   await page.goto(BASE + '/login');
   await page.getByLabel('Roll number or staff email', { exact: true }).fill(creds.id); await page.getByLabel('Password', { exact: true }).fill(creds.pw);
-  await page.getByRole('button', { name: /Sign In/ }).click();
+  await page.getByRole('button', { name: /sign in/i }).click();
   await page.waitForSelector('main.content h1', T);
   await page.waitForFunction(() => Object.keys(localStorage).some(k => k.includes('auth-token')), null, T);
 }
@@ -46,12 +46,12 @@ const visible = (loc, t = 8000) => loc.waitFor({ timeout: t }).then(() => true).
 {
   const { ctx, page } = await open();
   await page.goto(BASE + '/login');
-  check('Login: "Welcome Back" heading and GU Tech brand', await visible(page.getByRole('heading', { name: 'Welcome Back' })) && await visible(page.getByRole('img', { name: /GU Tech emblem/ }).first()));
+  check('Login: "Welcome Back" heading and GU Tech brand', await visible(page.getByRole('heading', { name: 'Welcome Back' })) && await visible(page.getByRole('img', { name: /GU Tech – Ghazali University/ }).first()));
   const text = await page.locator('body').innerText();
   check('Login: no demo panel, demo-mode wording or fake login shortcuts', !/demo/i.test(text) && !/use demo/i.test(text) && !/sample data only/i.test(text));
-  await page.getByRole('button', { name: /Sign In/ }).click();
+  await page.getByRole('button', { name: /sign in/i }).click();
   check('Login: empty submit shows validation', await toastErr(page, /Enter your roll number/));
-  await page.getByLabel('Roll number or staff email', { exact: true }).fill('GU-SAMPLE-001'); await page.getByLabel('Password', { exact: true }).fill('wrong-password-1'); await page.getByRole('button', { name: /Sign In/ }).click();
+  await page.getByLabel('Roll number or staff email', { exact: true }).fill('GU-SAMPLE-001'); await page.getByLabel('Password', { exact: true }).fill('wrong-password-1'); await page.getByRole('button', { name: /sign in/i }).click();
   check('Login: invalid credentials show a generic error and stay on /login', await toastErr(page, /Invalid roll number or password/) && page.url().endsWith('/login'));
   await page.getByRole('button', { name: 'Show password' }).click();
   check('Login: password visibility toggle', await page.getByLabel('Password', { exact: true }).getAttribute('type') === 'text');
@@ -158,16 +158,16 @@ const markDate = '2026-01-07';
   await page.getByLabel('Course', { exact: true }).selectOption({ label: 'CS-101 · Programming Fundamentals' }); await page.getByLabel('Class date').fill(markDate);
   await page.getByRole('group', { name: 'Attendance status for Hira Malik' }).waitFor(T);
   const grp = n => page.getByRole('group', { name: `Attendance status for ${n}` });
-  check('Teacher attendance: each student has Present / Late / Absent / Excused buttons (not a dropdown)', (await grp('Hira Malik').getByRole('button').allInnerTexts()).map(s => s.trim()).join(',') === 'Present,Late,Absent,Excused' && await page.locator('main.content select').count() === 1);
+  check('Teacher attendance: each student has Present / Late / Absent / Excused buttons (not a dropdown)', (await grp('Hira Malik').getByRole('button').allInnerTexts()).map(s => s.trim()).join(',') === 'Present,Late,Absent,Leave' && await page.locator('main.content select').count() === 1);
   const save = page.getByRole('button', { name: /Save attendance|Update attendance/ });
   check('Teacher attendance: Save is disabled until every student has a status', await save.isDisabled());
   await page.getByRole('button', { name: 'Mark all present' }).click();
   check('Teacher attendance: "Mark all present" selects everyone and enables Save', await grp('Ali Raza').getByRole('button', { name: 'Present' }).getAttribute('aria-pressed') === 'true' && await save.isEnabled());
-  await grp('Hira Malik').getByRole('button', { name: 'Absent' }).click(); await grp('Bilal Ahmed').getByRole('button', { name: 'Excused' }).click(); await grp('Zainab Farooq').getByRole('button', { name: 'Late' }).click();
+  await grp('Hira Malik').getByRole('button', { name: 'Absent' }).click(); await grp('Bilal Ahmed').getByRole('button', { name: 'Leave' }).click(); await grp('Zainab Farooq').getByRole('button', { name: 'Late' }).click();
   check('Teacher attendance: selected status has a clear pressed state', await grp('Hira Malik').getByRole('button', { name: 'Absent' }).getAttribute('aria-pressed') === 'true' && await grp('Hira Malik').getByRole('button', { name: 'Present' }).getAttribute('aria-pressed') === 'false');
   await save.click(); check('Teacher attendance: save shows a success toast', await toast(page, /Attendance saved for 8 students/));
   await page.reload(); await grp('Hira Malik').waitFor(T);
-  check('Teacher attendance: saved sheet reloads with the same statuses (edit mode, no duplicates)', await grp('Hira Malik').getByRole('button', { name: 'Absent' }).getAttribute('aria-pressed') === 'true' && await grp('Bilal Ahmed').getByRole('button', { name: 'Excused' }).getAttribute('aria-pressed') === 'true' && await visible(page.getByText(/already saved/)));
+  check('Teacher attendance: saved sheet reloads with the same statuses (edit mode, no duplicates)', await grp('Hira Malik').getByRole('button', { name: 'Absent' }).getAttribute('aria-pressed') === 'true' && await grp('Bilal Ahmed').getByRole('button', { name: 'Leave' }).getAttribute('aria-pressed') === 'true' && await visible(page.getByText(/already saved/)));
   await grp('Hira Malik').getByRole('button', { name: 'Present' }).click(); await page.getByRole('button', { name: 'Update attendance' }).click();
   check('Teacher attendance: an authorised correction saves', await toast(page, /Attendance saved/));
   await page.getByLabel('Class date').fill('2999-01-01'); // browsers clamp via max; the server also rejects it
@@ -341,7 +341,7 @@ let createdLogin = null;
   await page.getByPlaceholder('Search sample accounts…').fill('Layla');
   const lrow = page.getByRole('row').filter({ hasText: 'Layla Test' });
   await lrow.getByRole('switch').click({ force: true }); check('Sample accounts: deactivate toggle works', await toast(page, /deactivated/i));
-  const blocked = await open(); await blocked.page.goto(BASE + '/login'); await blocked.page.getByLabel('Roll number or staff email', { exact: true }).fill(who); await blocked.page.getByLabel('Password', { exact: true }).fill(pw); await blocked.page.getByRole('button', { name: /Sign In/ }).click();
+  const blocked = await open(); await blocked.page.goto(BASE + '/login'); await blocked.page.getByLabel('Roll number or staff email', { exact: true }).fill(who); await blocked.page.getByLabel('Password', { exact: true }).fill(pw); await blocked.page.getByRole('button', { name: /sign in/i }).click();
   check('Sample accounts: a deactivated account cannot sign in', await toastErr(blocked.page, /Invalid roll number or password/)); await blocked.ctx.close();
   await lrow.getByRole('switch').click({ force: true }); check('Sample accounts: reactivate works', await toast(page, /activated/i));
   await lrow.getByRole('button', { name: 'Edit Layla Test' }).click(); await field(page, 'program').fill('BS Data Science'); await dlg(page).getByRole('button', { name: 'Save changes' }).click(); check('Sample accounts: edit works', await toast(page, /Sample account updated/));

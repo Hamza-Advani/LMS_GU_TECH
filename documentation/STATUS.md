@@ -29,7 +29,7 @@ Run everything with `cd e2e && npm run test:local` (plus `npm run test:config`).
 1. **Real Supabase (`czvqvnhrlorgeipykrwg`)**: the Supabase connector was not signed in and no keys were provided. Therefore **not verified**: real sign-in, password reset email, RLS policies, the storage bucket, the 001 and 002 migrations (never applied), `scripts/seed-supabase.ts` (never run), real sample-account creation and deletion, deactivation (auth ban).
 2. **Sample email domain**: `gutech-sample.example.com` may be rejected by a Supabase project with email validation; set `SAMPLE_EMAIL_DOMAIN` accordingly.
 3. **Deployment**: not done on purpose. The live site `https://gutech-lms-xi.vercel.app` still runs the **previous version on a demo database**, because this version refuses to start without Supabase configuration and replacing it would take the site down. Both Vercel projects were disconnected from GitHub so a push cannot deploy accidentally. The old live site still shows demo-mode wording until the new version can be deployed.
-4. The four reference screenshots and the design video were not available; the design follows the written brief. The emblem is a newly designed portal mark, not the official logo.
+4. The four reference screenshots and the design video were not available; the design follows the written brief. Branding now uses the official logo, emblem and a campus photo from gutech.edu.pk (see ASSETS.md).
 5. Production RLS correctness is argued from the policies in `database/` and emulated by the fixtures, which is not proof.
 
 ## What is needed to finish
