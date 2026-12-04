@@ -3,10 +3,10 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://REPLACE-WITH-YOUR-API-PROJECT.vercel.app/api/:path*"
+      "destination": "https://gutech-lms-api-ecru.vercel.app/api/:path*"
     },
     {
-      "source": "/((?!assets/|favicon.svg|icons/|manifest.webmanifest|robots.txt).*)",
+      "source": "/((?!assets/|favicon.png|icons/|manifest.webmanifest|robots.txt).*)",
       "destination": "/index.html"
     }
   ],
