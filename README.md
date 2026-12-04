@@ -2,6 +2,8 @@
 
 Private student, teacher and administrator portal for Ghazali University School of Technology: roll-number sign-in, role-specific dashboards, courses, timetable, attendance, published results, assignments and submissions, notifications, academic calendar and exam schedule, a management console, removable fictional sample accounts, and an admin activity log.
 
+**Live:** https://gutech-lms-xi.vercel.app (note: until the Supabase-backed build is deployed, this address still serves the previous version of the portal)
+
 > **Verification status (read this first).** The application is built to run on the real Supabase project (`czvqvnhrlorgeipykrwg`). **That project could not be accessed** (no credentials or sign-in were available), so real-Supabase authentication, row-level security and the database migrations are **written but not verified**. All automated tests ran against the **local fixtures database** (`DEV_FIXTURES=true`), a development-only stand-in. See [documentation/STATUS.md](documentation/STATUS.md).
 
 ## What is in the box
